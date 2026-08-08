@@ -1,0 +1,15 @@
+# Java
+target/
+*.class
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+# Env / IDE
+.env
+.idea/
+*.iml
+.vscode/
+# Logs / local run output
+*.log
+run-log.txt

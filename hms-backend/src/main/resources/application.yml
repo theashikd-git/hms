@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: hms-backend
+  datasource:
+    url: ${HMS_DB_URL:jdbc:postgresql://localhost:5432/hms}
+    username: ${HMS_DB_USER:hms}
+    password: ${HMS_DB_PASSWORD:hms}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+  jpa:
+    hibernate:
+      # Schema is owned by Flyway migrations; Hibernate only validates.
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    locations: classpath:db/migration
+    # Flyway keeps its history table in public; each migration creates its own schema.
+    schemas: public
+
+hms:
+  security:
+    jwt:
+      # Override in every environment. Must be at least 32 bytes for HS256.
+      secret: ${HMS_JWT_SECRET:change-me-in-every-environment-please-32b}
+      access-token-ttl: ${HMS_JWT_ACCESS_TTL:PT15M}
+      refresh-token-ttl: ${HMS_JWT_REFRESH_TTL:P7D}
+    cors:
+      # Wildcard entries cover ngrok's free-tier tunnels, whose subdomain is
+      # random and changes every restart - avoids having to edit this every
+      # time. Override HMS_CORS_ORIGINS entirely for a real deployment.
+      allowed-origins: ${HMS_CORS_ORIGINS:http://localhost:5173,https://*.ngrok-free.dev,https://*.ngrok-free.app,https://*.ngrok.io,https://*.ngrok.app}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+server:
+  # Default changed to 8081: port 8080 is commonly reserved by Windows (System/IIS).
+  # Override with -Dserver.port=NNNN or $env:SERVER_PORT=NNNN if 8081 is also busy.
+  port: 8081
+  error:
+    include-message: always

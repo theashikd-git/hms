@@ -1,0 +1,27 @@
+-- File: hms-backend/src/main/resources/db/migration/V31__drop_unused_clinical_schema.sql
+-- =====================================================================
+-- V31__drop_unused_clinical_schema.sql
+--   Sprint 7 hardening: remove the "clinical" bounded context (Encounter,
+--   Admission, Ward, Bed, Room, DischargeSummary, etc. - created in V5
+--   and V8). This code path was scoped early in the project but the
+--   product was later trimmed to the 7 live modules (Admin, Appointment,
+--   Registration, OPD, Information, Diagnostic & Imaging, Billing &
+--   Account, see hms-frontend/src/config/modules.ts). Verified before
+--   writing this migration:
+--     - No frontend code calls any /api/v1/ipd/** or clinical.* endpoint
+--       (two source comments even mark clinical encounters/prescriptions
+--       as "not built yet").
+--     - No Java class outside com.hospital.hms.clinical / .ipd imports
+--       from either package; ipd only depends on clinical internally.
+--     - com.hospital.hms.platform (health check, no schema) is NOT part
+--       of this cleanup - it backs the live dashboard connectivity check.
+--   The corresponding Java packages (clinical/, ipd/) are removed in the
+--   same change so the schema and the code that mapped to it go away
+--   together.
+--
+--   clinical_owner role is intentionally left in place (NOLOGIN role,
+--   harmless if unused, and other migrations reference it idempotently)
+--   - only the schema and its 26 tables are dropped.
+-- =====================================================================
+
+DROP SCHEMA IF EXISTS clinical CASCADE;
