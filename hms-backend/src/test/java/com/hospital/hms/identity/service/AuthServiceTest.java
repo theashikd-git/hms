@@ -16,6 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.Duration;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -46,6 +47,26 @@ class AuthServiceTest {
                 new JwtService(props), props);
 
         User user = new User();
+        try {
+            java.lang.reflect.Field idField = null;
+            Class<?> c = user.getClass();
+            while (c != null) {
+                try {
+                    idField = c.getDeclaredField("id");
+                    break;
+                } catch (NoSuchFieldException e) {
+                    c = c.getSuperclass();
+                }
+            }
+            if (idField != null) {
+                idField.setAccessible(true);
+                idField.set(user, UUID.randomUUID());
+            } else {
+                throw new IllegalStateException("id field not found on User hierarchy");
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         user.setUsername("admin");
         user.setPasswordHash(encoder.encode("Admin@12345"));
         user.setStatus("active");
